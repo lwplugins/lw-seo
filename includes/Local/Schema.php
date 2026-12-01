@@ -37,6 +37,61 @@ final class Schema {
 	 */
 	public function __construct() {
 		add_action( 'wp_head', [ $this, 'output_schema' ], 98 );
+		// Early priority, so callbacks at the default priority see the merged node.
+		add_filter( 'lw_seo_schema_node', [ $this, 'merge_into_organization' ], 5, 2 );
+	}
+
+	/**
+	 * Whether the business is described by the Organization node instead of a
+	 * separate LocalBusiness block (the "local_merge_organization" option).
+	 *
+	 * Only applies while Local SEO and schema are on and the Knowledge Graph
+	 * type is an organization.
+	 *
+	 * @return bool
+	 */
+	public static function merges_into_organization(): bool {
+		return Options::get( 'local_merge_organization' )
+			&& Options::get( 'local_enabled' )
+			&& Options::get( 'schema_enabled' )
+			&& 'organization' === Options::get( 'knowledge_type' );
+	}
+
+	/**
+	 * Merge the LocalBusiness data into the Organization node of the main graph.
+	 *
+	 * The Organization keeps its @id, name, url, logo, image and sameAs; the
+	 * business type is added to @type and the Local SEO fields (address,
+	 * telephone, geo, opening hours...) are added to the node.
+	 *
+	 * @param mixed  $node Graph node.
+	 * @param string $key  Piece name.
+	 * @return mixed
+	 */
+	public function merge_into_organization( $node, $key ) {
+		if ( 'knowledge' !== $key || ! is_array( $node ) || ! self::merges_into_organization() ) {
+			return $node;
+		}
+
+		$business = $this->build_schema();
+		$type     = $business['@type'];
+
+		unset( $business['@context'], $business['@type'], $business['@id'], $business['image'], $business['logo'] );
+
+		$node = array_merge( $business, $node );
+
+		if ( 'Organization' !== $type ) {
+			$node['@type'] = [ $type, 'Organization' ];
+		}
+
+		// Keep @type and @id first, as in the other nodes.
+		return array_merge(
+			[
+				'@type' => $node['@type'],
+				'@id'   => $node['@id'],
+			],
+			$node
+		);
 	}
 
 	/**
@@ -58,9 +113,22 @@ final class Schema {
 			return;
 		}
 
-		$schema = $this->build_schema();
+		// The Organization node of the main graph carries the business instead.
+		if ( self::merges_into_organization() ) {
+			return;
+		}
 
-		if ( empty( $schema ) ) {
+		/**
+		 * Filter the standalone LocalBusiness JSON-LD block. Return an empty
+		 * value to print nothing.
+		 *
+		 * @since 1.9.9
+		 *
+		 * @param mixed $schema LocalBusiness data (an array); an empty or non-array return prints nothing.
+		 */
+		$schema = apply_filters( 'lw_seo_local_business_schema', $this->build_schema() );
+
+		if ( ! is_array( $schema ) || empty( $schema ) ) {
 			return;
 		}
 
