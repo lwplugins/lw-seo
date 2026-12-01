@@ -340,7 +340,8 @@ final class Schema {
 	 */
 	private function get_current_url(): string {
 		global $wp;
-		return esc_url_raw( home_url( $wp->request ? $wp->request . '/' : '' ) );
+		// The home page needs the trailing slash too: home_url( '' ) has none.
+		return esc_url_raw( home_url( $wp->request ? $wp->request . '/' : '/' ) );
 	}
 
 	/**
