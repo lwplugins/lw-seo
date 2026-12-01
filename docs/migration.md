@@ -212,4 +212,9 @@ Premium, Rank Math). Their mappings are documented in the
 importer also brings over the title template and noindex setting of every
 public taxonomy (`tax_<taxonomy>_title` / `_robots`) and the product archive
 title (`pt_product_archive_title`); a setting still at the LW SEO default is
-replaced, one you changed is kept.
+replaced, one you changed is kept. It also brings over the title template,
+archive title and noindex setting of every public custom post type
+(`pt_<type>_title`, `pt_<type>_archive_title`, `pt_<type>_robots`), into
+`title_<type>`, `title_ptarchive_<type>` and `noindex_<type>`; the archive
+title only for a post type that has an archive. The post type must be
+registered when the import runs.
