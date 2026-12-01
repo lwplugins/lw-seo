@@ -36,6 +36,7 @@ use LightweightPlugins\SEO\Markdown\Endpoint as MarkdownEndpoint;
 use LightweightPlugins\SEO\Markdown\Discovery as MarkdownDiscovery;
 use LightweightPlugins\SEO\Images\ImageSeo;
 use LightweightPlugins\SEO\Meta\HeadMeta;
+use LightweightPlugins\SEO\Permalinks\CategoryBase;
 use LightweightPlugins\SEO\Meta\TitleFilter;
 use LightweightPlugins\SEO\Meta\TaxonomyTemplates;
 
@@ -134,6 +135,9 @@ final class Plugin {
 		// re-flush rewrites (next request) when one of them is toggled.
 		new CanonicalGuard();
 		new RewriteFlusher();
+
+		// Optional /category/ base removal (rules flushed by RewriteFlusher).
+		( new CategoryBase() )->register();
 
 		// Gutenberg blocks.
 		new FAQBlock();

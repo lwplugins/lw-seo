@@ -159,6 +159,9 @@ final class Options {
 			'wc_remove_category_parent_slugs' => false,
 			'wc_remove_product_base'          => false,
 
+			// Post category permalinks (RankMath-compatible).
+			'strip_category_base'             => false,
+
 			// Local SEO.
 			'local_enabled'                   => false,
 			'local_business_type'             => 'LocalBusiness',

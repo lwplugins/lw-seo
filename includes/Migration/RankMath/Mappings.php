@@ -128,6 +128,18 @@ final class Mappings {
 		'wc_remove_category_base'         => 'wc_remove_category_base',
 		'wc_remove_category_parent_slugs' => 'wc_remove_category_parent_slugs',
 		'wc_remove_product_base'          => 'wc_remove_product_base',
+		'strip_category_base'             => 'strip_category_base',
+	];
+
+	/**
+	 * Permalink switches among the general options: a value stored at the
+	 * LW SEO default (off) is replaced by Rank Math's.
+	 */
+	public const PERMALINK_OPTIONS = [
+		'wc_remove_category_base',
+		'wc_remove_category_parent_slugs',
+		'wc_remove_product_base',
+		'strip_category_base',
 	];
 
 	/**
