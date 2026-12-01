@@ -21,6 +21,36 @@ Your organization's official name. Defaults to site name.
 
 Upload your logo for schema markup. Recommended: 112x112 pixels minimum, square format.
 
+## Permalinks
+
+### Category Base
+
+Off by default. When on (`strip_category_base`), post categories are served
+without the category base, with the same URLs as Rank Math's and Yoast SEO's
+"strip category base" option:
+
+| Before | After |
+|--------|-------|
+| `/category/news/` | `/news/` |
+| `/category/news/local/` | `/news/local/` |
+| `/category/news/page/2/` | `/news/page/2/` |
+| `/category/news/feed/` | `/news/feed/` |
+
+- The old URLs answer with a 301 redirect to the new ones.
+- The whole category permastruct is removed: with a `/blog` front or a
+  custom category base, `/blog/topics/news/` also becomes `/news/`.
+- The category rules sit at the top of the rewrite rules, like core's: a page
+  with the same path as a category is hidden by the category.
+- Category links (menus, sitemap, breadcrumbs, canonical) follow the setting.
+- Requires pretty permalinks. Turning it on or off, and adding, editing or
+  deleting a category, rebuilds the rewrite rules.
+
+```bash
+wp lw-seo option set strip_category_base true
+```
+
+The Rank Math importer brings this setting over (`strip_category_base`).
+
 ## Head Cleanup
 
 Remove unnecessary elements from the `<head>` section to clean up your HTML.
