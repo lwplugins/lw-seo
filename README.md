@@ -16,6 +16,7 @@ Lightweight SEO plugin for WordPress - minimal footprint, maximum impact.
 - **Meta Descriptions** - Auto-generated from the excerpt (through `get_the_excerpt()`, so membership/paywall plugins can mask it), filterable via `lw_seo_meta_description`
 - **Taxonomy Titles** - A title template and noindex switch for every public taxonomy, WooCommerce product categories, tags and attributes included (`title_<taxonomy>`, `noindex_<taxonomy>`); two separators left next to each other by an empty variable become one
 - **Title Separator** - Customizable separator character
+- **Category Base** - Optional removal of `/category/` from post category URLs, with a 301 from the old URLs (`strip_category_base`, imported from Rank Math)
 - **Canonical URLs** - One self-referencing canonical per page (also on `/page/2/` of archives), filterable via `lw_seo_canonical_url`
 - **Robots Control** - noindex/nofollow per post
 

@@ -55,6 +55,9 @@ final class OptionsMigrator {
 
 		if ( ! $this->dry_run ) {
 			update_option( Options::OPTION_NAME, $lw_options );
+			// The import flushes the rewrite rules next: let the hooks that read
+			// the options (strip_category_base) see the imported values.
+			Options::clear_cache();
 		}
 
 		return [
@@ -158,14 +161,15 @@ final class OptionsMigrator {
 	 * @return int Number of migrated options.
 	 */
 	private function migrate_general_options( array $rm_general, array &$lw_options, array &$details ): int {
-		$count = 0;
+		$count    = 0;
+		$defaults = Options::get_defaults();
 
 		foreach ( Mappings::GENERAL_OPTIONS_MAP as $rm_key => $lw_key ) {
 			if ( ! isset( $rm_general[ $rm_key ] ) ) {
 				continue;
 			}
 
-			if ( isset( $lw_options[ $lw_key ] ) && '' !== $lw_options[ $lw_key ] ) {
+			if ( isset( $lw_options[ $lw_key ] ) && '' !== $lw_options[ $lw_key ] && ! $this->is_stored_permalink_default( $lw_options, $defaults, $lw_key ) ) {
 				continue;
 			}
 
@@ -176,6 +180,23 @@ final class OptionsMigrator {
 		}
 
 		return $count;
+	}
+
+	/**
+	 * Whether a permalink switch is stored at its default (off). Any save of
+	 * the settings stores every default, so an "off" there is not a choice
+	 * and Rank Math's value is imported over it: keeping it would move the
+	 * category or product URLs the site serves today.
+	 *
+	 * @param array<string, mixed> $lw_options Stored LW SEO options.
+	 * @param array<string, mixed> $defaults   LW SEO defaults.
+	 * @param string               $lw_key     Option key.
+	 * @return bool
+	 */
+	private function is_stored_permalink_default( array $lw_options, array $defaults, string $lw_key ): bool {
+		return in_array( $lw_key, Mappings::PERMALINK_OPTIONS, true )
+			&& array_key_exists( $lw_key, $defaults )
+			&& $lw_options[ $lw_key ] === $defaults[ $lw_key ];
 	}
 
 	/**
@@ -191,6 +212,7 @@ final class OptionsMigrator {
 			'wc_remove_category_base',
 			'wc_remove_category_parent_slugs',
 			'wc_remove_product_base',
+			'strip_category_base',
 		];
 		if ( in_array( $rm_key, $bool_keys, true ) ) {
 			return ( 'on' === $value || true === $value || '1' === $value );

@@ -86,4 +86,32 @@ final class OptionsMigratorTest extends MonkeyTestCase {
 		$this->assertSame( '%%term_title%% %%pagenumber%% %%sep%% %%sitename%%', $lw['title_product_cat'] );
 		$this->assertSame( 'Saját: %%term_title%%', $lw['title_pa_gyarto'] );
 	}
+
+	public function test_imports_the_category_base_removal(): void {
+		$this->options['rank-math-options-general'] = [ 'strip_category_base' => 'on' ];
+
+		$this->assertTrue( $this->imported()['strip_category_base'] );
+	}
+
+	public function test_a_disabled_category_base_removal_is_imported_as_false(): void {
+		$this->options['rank-math-options-general'] = [ 'strip_category_base' => 'off' ];
+
+		$this->assertFalse( $this->imported()['strip_category_base'] );
+	}
+
+	public function test_imports_the_category_base_removal_over_a_stored_default(): void {
+		$this->options['rank-math-options-general'] = [
+			'strip_category_base' => 'on',
+			'knowledgegraph_name' => 'Rank Math name',
+		];
+		$this->options[ Options::OPTION_NAME ]      = [
+			'strip_category_base' => false,
+			'knowledge_name'      => 'Kept name',
+		];
+
+		$lw = $this->imported();
+
+		$this->assertTrue( $lw['strip_category_base'] );
+		$this->assertSame( 'Kept name', $lw['knowledge_name'] );
+	}
 }

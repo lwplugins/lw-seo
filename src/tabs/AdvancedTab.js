@@ -73,6 +73,24 @@ export default function AdvancedTab( { store } ) {
 					) }
 				</SettingRow>
 			</Section>
+			<Section
+				title={ __( 'Permalinks', 'lw-seo' ) }
+				description={ __(
+					'Serve post categories without the category base, like Rank Math and Yoast SEO: /category/news/ becomes /news/, and the old URLs answer with a 301 redirect. A page with the same path as a category is then hidden by the category.',
+					'lw-seo'
+				) }
+			>
+				<SwitchRow
+					title={ __( 'Category base', 'lw-seo' ) }
+					store={ store }
+					name="strip_category_base"
+					onText={ __(
+						'Remove /category/ from category URLs',
+						'lw-seo'
+					) }
+					offText={ __( 'Keep', 'lw-seo' ) }
+				/>
+			</Section>
 			<Section title={ __( 'Head Cleanup', 'lw-seo' ) }>
 				<SwitchRow
 					title={ __( 'Shortlinks', 'lw-seo' ) }

@@ -24,13 +24,14 @@ final class RewriteFlusher {
 	/**
 	 * Option keys whose change adds or removes rewrite rules.
 	 */
-	private const WATCHED_KEYS = [ 'sitemap_enabled', 'llms_txt_enabled', 'llms_full_txt_enabled', 'indexnow_enabled' ];
+	private const WATCHED_KEYS = [ 'sitemap_enabled', 'llms_txt_enabled', 'llms_full_txt_enabled', 'indexnow_enabled', 'strip_category_base' ];
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 		add_action( 'update_option_' . Options::OPTION_NAME, [ $this, 'schedule_on_toggle' ], 10, 2 );
+		add_action( 'add_option_' . Options::OPTION_NAME, [ $this, 'schedule_on_add' ], 10, 2 );
 		add_action( 'wp_loaded', [ $this, 'maybe_flush' ] );
 	}
 
@@ -45,6 +46,18 @@ final class RewriteFlusher {
 		if ( self::toggled( $old_value, $new_value ) ) {
 			set_transient( self::FLAG, 1, HOUR_IN_SECONDS );
 		}
+	}
+
+	/**
+	 * Flag a flush when the options are saved for the first time (the
+	 * option did not exist, so update_option() fired add_option_* instead).
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Saved option value.
+	 * @return void
+	 */
+	public function schedule_on_add( $option, $value ): void {
+		$this->schedule_on_toggle( [], $value );
 	}
 
 	/**

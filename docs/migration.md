@@ -212,4 +212,5 @@ Premium, Rank Math). Their mappings are documented in the
 importer also brings over the title template and noindex setting of every
 public taxonomy (`tax_<taxonomy>_title` / `_robots`) and the product archive
 title (`pt_product_archive_title`); a setting still at the LW SEO default is
-replaced, one you changed is kept.
+replaced, one you changed is kept. The Rank Math "strip category base" setting
+(`strip_category_base`) is imported into the setting of the same name.
