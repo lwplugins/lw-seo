@@ -14,6 +14,7 @@ use LightweightPlugins\SEO\Content\PostTypes;
 use LightweightPlugins\SEO\Crawlers\Registry;
 use LightweightPlugins\SEO\Images\ImageVars;
 use LightweightPlugins\SEO\Meta\HeadMeta;
+use LightweightPlugins\SEO\Meta\PostTypeTemplates;
 use LightweightPlugins\SEO\Options;
 use LightweightPlugins\SEO\ReplaceVars;
 use LightweightPlugins\SEO\RobotsTxt;
@@ -48,6 +49,7 @@ final class SettingsMeta {
 			'separators'             => Options::get_separators(),
 			'post_types'             => self::pairs( $post_types ),
 			'taxonomies'             => self::pairs( PostTypes::taxonomies() ),
+			'template_post_types'    => self::template_post_types( $post_types ),
 			'sitemap_post_types'     => self::pairs( array_diff_key( $post_types, ProviderRegistry::POST_TYPE_TOGGLES ) ),
 			'sitemap_taxonomies'     => self::pairs( array_diff_key( PostTypes::taxonomies(), ProviderRegistry::TAXONOMY_TOGGLES ) ),
 			'business_types'         => BusinessTypeOptions::build(
@@ -80,6 +82,25 @@ final class SettingsMeta {
 			$list[] = [
 				'name'  => (string) $name,
 				'label' => (string) $label,
+			];
+		}
+		return $list;
+	}
+
+	/**
+	 * Custom post types with their own title template and noindex options,
+	 * and whether they have an archive (an archive title template).
+	 *
+	 * @param array<string, string> $post_types Public post types, name => label.
+	 * @return array<int, array{name: string, label: string, archive: bool}>
+	 */
+	private static function template_post_types( array $post_types ): array {
+		$list = [];
+		foreach ( PostTypeTemplates::post_types() as $name ) {
+			$list[] = [
+				'name'    => $name,
+				'label'   => (string) ( $post_types[ $name ] ?? $name ),
+				'archive' => in_array( $name, PostTypeTemplates::archives(), true ),
 			];
 		}
 		return $list;

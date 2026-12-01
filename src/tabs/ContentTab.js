@@ -22,6 +22,12 @@ export default function ContentTab( { store } ) {
 	const taxonomies = ( store.data.meta.taxonomies || [] ).filter(
 		( { name } ) => ! BUILT_IN_TAXONOMIES.includes( name )
 	);
+	// Public post types other than posts, pages and products.
+	const postTypes = store.data.meta.template_post_types || [];
+	const keepTitle = __(
+		'Leave empty to keep the title WordPress builds.',
+		'lw-seo'
+	);
 
 	const vars = (
 		<Vars
@@ -85,6 +91,57 @@ export default function ContentTab( { store } ) {
 					offText={ off }
 				/>
 			</Section>
+			{ postTypes.length > 0 && (
+				<Section
+					title={ __( 'Custom post types', 'lw-seo' ) }
+					description={ vars }
+				>
+					{ postTypes.map( ( { name, label, archive } ) => (
+						<Fragment key={ name }>
+							<TextRow
+								title={ sprintf(
+									/* translators: %s: post type name, e.g. "Books". */
+									__( '%s Title Template', 'lw-seo' ),
+									label
+								) }
+								help={ keepTitle }
+								store={ store }
+								name={ `title_${ name }` }
+								placeholder="%%title%% %%sep%% %%sitename%%"
+								mono
+							/>
+							{ archive && (
+								<TextRow
+									title={ sprintf(
+										/* translators: %s: post type name, e.g. "Books". */
+										__( '%s Archive Title', 'lw-seo' ),
+										label
+									) }
+									help={ __(
+										'Title of the post type archive. %%title%% is the archive title. Leave empty to keep the title WordPress builds.',
+										'lw-seo'
+									) }
+									store={ store }
+									name={ `title_ptarchive_${ name }` }
+									placeholder="%%title%% %%sep%% %%sitename%%"
+									mono
+								/>
+							) }
+							<SwitchRow
+								title={ label }
+								help={ __(
+									'Set this post type to noindex by default.',
+									'lw-seo'
+								) }
+								store={ store }
+								name={ `noindex_${ name }` }
+								onText={ on }
+								offText={ off }
+							/>
+						</Fragment>
+					) ) }
+				</Section>
+			) }
 			<Section title={ __( 'Taxonomies', 'lw-seo' ) }>
 				<TextRow
 					title={ __( 'Category Title Template', 'lw-seo' ) }

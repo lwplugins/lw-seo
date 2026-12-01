@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace LightweightPlugins\SEO\Migration\RankMath;
 
+use LightweightPlugins\SEO\Meta\PostTypeTemplates;
 use LightweightPlugins\SEO\Meta\TaxonomyTemplates;
 use LightweightPlugins\SEO\Migration\VariableConverter;
 use LightweightPlugins\SEO\Options;
@@ -98,12 +99,22 @@ final class OptionsMigrator {
 	/**
 	 * The fixed title/robots mapping plus the title template and robots
 	 * setting of every other public taxonomy (WooCommerce product
-	 * categories, tags and attributes, custom taxonomies).
+	 * categories, tags and attributes, custom taxonomies) and of every
+	 * custom post type (with its archive title when it has an archive).
 	 *
 	 * @return array<string, string> Rank Math key => LW SEO key.
 	 */
 	private function title_map(): array {
 		$map = Mappings::TITLE_OPTIONS_MAP;
+
+		foreach ( PostTypeTemplates::post_types() as $post_type ) {
+			$map[ 'pt_' . $post_type . '_title' ]  = 'title_' . $post_type;
+			$map[ 'pt_' . $post_type . '_robots' ] = 'noindex_' . $post_type;
+		}
+
+		foreach ( PostTypeTemplates::archives() as $post_type ) {
+			$map[ 'pt_' . $post_type . '_archive_title' ] = 'title_ptarchive_' . $post_type;
+		}
 
 		foreach ( TaxonomyTemplates::taxonomies() as $taxonomy ) {
 			$map[ 'tax_' . $taxonomy . '_title' ]  = 'title_' . $taxonomy;
