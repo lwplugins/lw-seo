@@ -140,6 +140,39 @@ The plugin outputs JSON-LD structured data:
 }
 ```
 
+## Single business entity
+
+Off by default. With Local SEO on, the plugin prints two entities: the
+`Organization` node of the main graph (`/#organization`, the target of
+`publisher`) and a separate LocalBusiness block on the home page
+(`/#localbusiness`). Turn this on to describe the business once: the
+LocalBusiness data is merged into the `Organization` node and the separate
+block is no longer printed.
+
+- `@type` becomes `["<Business Type>", "Organization"]` (just `Organization`
+  when that is the selected type); the `@id` stays `/#organization`, so the
+  existing `publisher` references point to the business.
+- The Knowledge Graph settings keep `name`, `url`, `logo`, `image` and
+  `sameAs`; the Local SEO fields add `description`, `priceRange`, `address`,
+  `telephone`, `email`, `geo` and `openingHoursSpecification`.
+- The merged node is part of the main graph, so it is printed on every page
+  (and in the REST schema), not only on the home page.
+- Applies only when the Knowledge Graph type is **Organization** and schema
+  output is on; with **Person** the separate block is kept.
+
+WP-CLI: `wp lw-seo option set local_merge_organization true`.
+
+```json
+{
+  "@type": ["Restaurant", "Organization"],
+  "@id": "https://example.com/#organization",
+  "name": "My Business",
+  "url": "https://example.com/",
+  "address": { "@type": "PostalAddress", "streetAddress": "123 Main Street", "addressLocality": "Budapest" },
+  "telephone": "+36 1 234 5678"
+}
+```
+
 ## Shortcodes
 
 Display your business info on the frontend using shortcodes. See [Shortcodes](shortcodes.md) for details:

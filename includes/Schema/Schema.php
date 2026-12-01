@@ -60,44 +60,84 @@ final class Schema {
 	 * @return array<array<string, mixed>>
 	 */
 	private function build_graph(): array {
-		$graph = [];
+		$nodes = [];
 
 		// Always add WebSite schema.
-		$graph[] = $this->get_website_schema();
+		$nodes['website'] = $this->get_website_schema();
 
 		// Add Organization or Person.
-		$knowledge = $this->get_knowledge_graph_schema();
-		if ( $knowledge ) {
-			$graph[] = $knowledge;
-		}
+		$nodes['knowledge'] = $this->get_knowledge_graph_schema();
 
 		// Context-specific schemas.
 		if ( is_singular() ) {
-			$graph[] = $this->get_webpage_schema();
+			$nodes['webpage'] = $this->get_webpage_schema();
 
 			if ( is_singular( 'post' ) ) {
-				$graph[] = $this->get_article_schema();
+				$nodes['article'] = $this->get_article_schema();
 			}
 
 			// Add FAQ schema if post has FAQ blocks.
 			$post = get_queried_object();
 			if ( $post instanceof \WP_Post ) {
-				$faq_schema = FAQSchema::get_schema_for_post( $post );
-				if ( $faq_schema ) {
-					$graph[] = $faq_schema;
-				}
+				$nodes['faq'] = FAQSchema::get_schema_for_post( $post );
 			}
 		} elseif ( is_front_page() || is_home() ) {
-			$graph[] = $this->get_webpage_schema( 'CollectionPage' );
+			$nodes['webpage'] = $this->get_webpage_schema( 'CollectionPage' );
 		} elseif ( is_category() || is_tag() || is_tax() ) {
-			$graph[] = $this->get_webpage_schema( 'CollectionPage' );
+			$nodes['webpage'] = $this->get_webpage_schema( 'CollectionPage' );
 		} elseif ( is_author() ) {
-			$graph[] = $this->get_author_schema();
+			$nodes['webpage'] = $this->get_author_schema();
 		} elseif ( is_search() ) {
-			$graph[] = $this->get_webpage_schema( 'SearchResultsPage' );
+			$nodes['webpage'] = $this->get_webpage_schema( 'SearchResultsPage' );
 		}
 
-		return array_filter( $graph );
+		return $this->finalize_graph( $nodes, get_queried_object() );
+	}
+
+	/**
+	 * Run the graph nodes through the schema filters and return the @graph list.
+	 *
+	 * @param array<string, array<string, mixed>|null> $nodes  Nodes keyed by piece name.
+	 * @param mixed                                    $object Queried object, or the post for the REST endpoint.
+	 * @return array<array<string, mixed>>
+	 */
+	private function finalize_graph( array $nodes, $object ): array {
+		$graph = [];
+
+		foreach ( $nodes as $key => $node ) {
+			if ( empty( $node ) ) {
+				continue;
+			}
+
+			/**
+			 * Filter one node of the JSON-LD graph. Return an empty value to drop it.
+			 *
+			 * @since 1.9.9
+			 *
+			 * @param mixed  $node   The node (an array); an empty or non-array return drops it.
+			 * @param string $key    Piece name: website, knowledge, webpage, article or faq.
+			 * @param mixed  $object Queried object (WP_Post, WP_Term, WP_User, WP_Post_Type),
+			 *                       or null; the post for the REST endpoint.
+			 */
+			$filtered = apply_filters( 'lw_seo_schema_node', $node, $key, $object );
+
+			if ( is_array( $filtered ) && ! empty( $filtered ) ) {
+				$graph[] = $filtered;
+			}
+		}
+
+		/**
+		 * Filter the whole JSON-LD @graph before it is encoded.
+		 *
+		 * @since 1.9.9
+		 *
+		 * @param array<array<string, mixed>> $graph  List of graph nodes.
+		 * @param mixed                       $object Queried object (WP_Post, WP_Term, WP_User, WP_Post_Type),
+		 *                                            or null; the post for the REST endpoint.
+		 */
+		$graph = (array) apply_filters( 'lw_seo_schema_graph', $graph, $object );
+
+		return array_values( array_filter( $graph, 'is_array' ) );
 	}
 
 	/**
@@ -350,34 +390,28 @@ final class Schema {
 	 * @return array<string, mixed>
 	 */
 	public function build_graph_for_post( \WP_Post $post ): array {
-		$graph = [];
+		$nodes = [];
 
 		// Always add WebSite schema.
-		$graph[] = $this->get_website_schema();
+		$nodes['website'] = $this->get_website_schema();
 
 		// Add Organization or Person.
-		$knowledge = $this->get_knowledge_graph_schema();
-		if ( $knowledge ) {
-			$graph[] = $knowledge;
-		}
+		$nodes['knowledge'] = $this->get_knowledge_graph_schema();
 
 		// Add WebPage schema.
-		$graph[] = $this->get_webpage_schema_for_post( $post );
+		$nodes['webpage'] = $this->get_webpage_schema_for_post( $post );
 
 		// Add Article schema for posts.
 		if ( 'post' === $post->post_type ) {
-			$graph[] = $this->get_article_schema_for_post( $post );
+			$nodes['article'] = $this->get_article_schema_for_post( $post );
 		}
 
 		// Add FAQ schema if post has FAQ blocks.
-		$faq_schema = FAQSchema::get_schema_for_post( $post );
-		if ( $faq_schema ) {
-			$graph[] = $faq_schema;
-		}
+		$nodes['faq'] = FAQSchema::get_schema_for_post( $post );
 
 		return [
 			'@context' => 'https://schema.org',
-			'@graph'   => array_filter( $graph ),
+			'@graph'   => $this->finalize_graph( $nodes, $post ),
 		];
 	}
 
