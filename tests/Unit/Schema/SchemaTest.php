@@ -293,7 +293,14 @@ final class SchemaTest extends MonkeyTestCase {
 	 */
 	public function test_current_url_for_plain_request(): void {
 		$this->assertSame( 'https://example.test/search/hello/', $this->current_url_for( 'search/hello' ) );
-		$this->assertSame( 'https://example.test', $this->current_url_for( '' ) );
+	}
+
+	/**
+	 * The home page URL keeps its trailing slash, so its WebPage @id is
+	 * https://example.test/#webpage (not https://example.test#webpage).
+	 */
+	public function test_current_url_for_home_page_has_trailing_slash(): void {
+		$this->assertSame( 'https://example.test/', $this->current_url_for( '' ) );
 	}
 
 	/**
