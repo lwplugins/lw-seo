@@ -8,6 +8,11 @@ updates:
     labels:
       - "dependencies"
       - "composer"
+    # PHPUnit 12+ needs PHP 8.3+, but the tests also run on the oldest
+    # supported PHP, so major PHPUnit updates are not wanted.
+    ignore:
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

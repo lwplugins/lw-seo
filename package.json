@@ -39,7 +39,12 @@
 			"uuid": "^11.1.1"
 		},
 		"markdownlint-cli": {
-			"js-yaml": "^5.4.1"
+			"js-yaml": "^5.4.1",
+			"smol-toml": "^1.9.0"
+		},
+		"websocket-driver": "^0.8.3",
+		"micromark-extension-math": {
+			"katex": "^0.18.2"
 		}
 	}
 }

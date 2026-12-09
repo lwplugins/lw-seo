@@ -2,8 +2,8 @@
 Contributors: lwplugins
 Tags: seo, sitemap, schema, opengraph, breadcrumbs
 Requires at least: 6.6
-Tested up to: 7.1
-Stable tag: 1.9.8
+Tested up to: 7.2
+Stable tag: 1.9.9
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -170,6 +170,10 @@ Only if you turn on IndexNow. See External services below.
 6. Settings page - Advanced tab
 
 == Changelog ==
+
+= 1.9.9 =
+* Update: Tested up to WordPress 7.2.
+* Update: Development dependencies updated for open security advisories (build tooling only; the plugin code is unchanged).
 
 = 1.9.8 =
 * New: Redirect import also reads a redirects JSON export from All in One SEO (#29), in the Redirects tab and with `wp lw-seo redirect import`. Source, target, type and regex are taken over; disabled redirects are skipped; every row is checked like a CSV line, and a file that is not valid JSON imports nothing.
