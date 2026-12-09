@@ -11,7 +11,7 @@
 		"i18n": "wp i18n make-pot . languages/lw-seo.pot --slug=lw-seo --domain=lw-seo --exclude=node_modules,vendor,src,tests,docs && msgmerge --quiet --update --backup=none --no-fuzzy-matching languages/lw-seo-hu_HU.po languages/lw-seo.pot && msgfmt languages/lw-seo-hu_HU.po -o languages/lw-seo-hu_HU.mo && wp i18n make-json languages --no-purge"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^36.0.0"
+		"@wordpress/scripts": "^37.3.0"
 	},
 	"dependencies": {
 		"@lwplugins/data-table": "^0.3.0",
