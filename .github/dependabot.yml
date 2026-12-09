@@ -12,7 +12,7 @@ updates:
     # supported PHP, so major PHPUnit updates are not wanted.
     ignore:
       - dependency-name: "phpunit/phpunit"
-        update-types: ["version-update:semver-major"]
+        versions: [">= 11"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
