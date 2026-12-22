@@ -176,6 +176,7 @@ final class Options {
 			'local_lat'                       => '',
 			'local_lng'                       => '',
 			'local_hours_enabled'             => false,
+			'local_merge_organization'        => false,
 
 			// Redirects.
 			'redirects_enabled'               => true,

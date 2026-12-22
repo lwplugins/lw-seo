@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace LightweightPlugins\SEO\Tests\Unit\Schema;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use LightweightPlugins\SEO\Options;
 use LightweightPlugins\SEO\Schema\Schema;
@@ -259,6 +260,89 @@ final class SchemaTest extends MonkeyTestCase {
 		$this->assertNotContains( 'Organization', $types );
 		$this->assertNotContains( 'Person', $types );
 		$this->assertSame( [ 'WebSite', 'WebPage' ], $types );
+	}
+
+	/**
+	 * Every node passes through lw_seo_schema_node with its piece name and the post.
+	 */
+	public function test_node_filter_receives_piece_names_and_context(): void {
+		$this->arrange_environment();
+		Functions\when( 'get_userdata' )->justReturn( false );
+		Functions\when( 'get_the_category' )->justReturn( [] );
+		$post = $this->make_post( 'post' );
+		$seen = [];
+
+		Filters\expectApplied( 'lw_seo_schema_node' )
+			->times( 4 )
+			->andReturnUsing(
+				static function ( array $node, string $key, $object ) use ( &$seen, $post ) {
+					self::assertSame( $post, $object );
+					$seen[] = $key;
+					return $node;
+				}
+			);
+
+		( new Schema() )->build_graph_for_post( $post );
+
+		$this->assertSame( [ 'website', 'knowledge', 'webpage', 'article' ], $seen );
+	}
+
+	/**
+	 * A node filter can edit a node or drop it; the graph stays a list.
+	 */
+	public function test_node_filter_can_edit_or_drop_a_node(): void {
+		$this->arrange_environment();
+		Functions\when( 'get_userdata' )->justReturn( false );
+		Functions\when( 'get_the_category' )->justReturn( [] );
+
+		Filters\expectApplied( 'lw_seo_schema_node' )->andReturnUsing(
+			static function ( array $node, string $key ) {
+				if ( 'website' === $key ) {
+					return null;
+				}
+				if ( 'webpage' === $key ) {
+					return false;
+				}
+				if ( 'knowledge' === $key ) {
+					$node['vatID'] = 'BE0123456789';
+				}
+				return $node;
+			}
+		);
+
+		$graph = ( new Schema() )->build_graph_for_post( $this->make_post( 'page' ) )['@graph'];
+
+		$this->assertIsList( $graph );
+		$this->assertSame( [ 'Organization' ], array_column( $graph, '@type' ) );
+		$this->assertCount( 1, $graph );
+		$this->assertSame( 'BE0123456789', $graph[0]['vatID'] );
+	}
+
+	/**
+	 * The whole graph passes through lw_seo_schema_graph; non-array entries are dropped.
+	 */
+	public function test_graph_filter_can_add_and_remove_nodes(): void {
+		$this->arrange_environment();
+		Functions\when( 'get_userdata' )->justReturn( false );
+		Functions\when( 'get_the_category' )->justReturn( [] );
+		$post = $this->make_post( 'page' );
+
+		Filters\expectApplied( 'lw_seo_schema_graph' )
+			->once()
+			->andReturnUsing(
+				static function ( array $graph, $object ) use ( $post ) {
+					self::assertSame( $post, $object );
+					unset( $graph[0] );
+					$graph[] = [ '@type' => 'Place', '@id' => 'https://example.test/#place' ];
+					$graph[] = 'not a node';
+					return $graph;
+				}
+			);
+
+		$graph = ( new Schema() )->build_graph_for_post( $post )['@graph'];
+
+		$this->assertIsList( $graph );
+		$this->assertSame( [ 'Organization', 'WebPage', 'Place' ], array_column( $graph, '@type' ) );
 	}
 
 	/**

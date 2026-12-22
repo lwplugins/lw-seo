@@ -91,6 +91,17 @@ export default function LocalTab( { store } ) {
 					onText={ __( 'Enable LocalBusiness schema', 'lw-seo' ) }
 					offText={ __( 'Off', 'lw-seo' ) }
 				/>
+				<SwitchRow
+					title={ __( 'Single business entity', 'lw-seo' ) }
+					help={ __(
+						'Describe the business with the Organization node of the main schema graph (same @id) instead of a separate LocalBusiness block. Requires the Organization knowledge graph type.',
+						'lw-seo'
+					) }
+					store={ store }
+					name="local_merge_organization"
+					onText={ __( 'Merge into Organization', 'lw-seo' ) }
+					offText={ __( 'Separate LocalBusiness block', 'lw-seo' ) }
+				/>
 				<SettingRow
 					title={ __( 'Business Type', 'lw-seo' ) }
 					help={ __(

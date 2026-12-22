@@ -229,6 +229,75 @@ $noindex = apply_filters( 'lw_seo_post_noindex', $noindex, $post );
 $extensions = apply_filters( 'lw_seo_404_log_skip_extensions', $extensions );
 ```
 
+### Schema (JSON-LD) Filters
+
+The main graph is built from named pieces: `website`, `knowledge` (the
+Organization or Person), `webpage` (WebPage, CollectionPage,
+SearchResultsPage or ProfilePage), `article` and `faq`. The same filters run
+for the `<head>` output and for the REST endpoint.
+
+```php
+/**
+ * Filter one node of the JSON-LD graph. Return an empty value to drop it.
+ *
+ * @since 1.9.9
+ *
+ * @param array<string, mixed> $node   The node.
+ * @param string               $key    Piece name: website, knowledge, webpage, article or faq.
+ * @param mixed                $object Queried object (WP_Post, WP_Term, WP_User,
+ *                                     WP_Post_Type), or null; the post for the REST endpoint.
+ */
+$node = apply_filters( 'lw_seo_schema_node', $node, $key, $object );
+
+/**
+ * Filter the whole @graph list before it is encoded (add, remove or reorder
+ * nodes). Non-array entries are dropped and the list is re-indexed.
+ *
+ * @since 1.9.9
+ *
+ * @param array<array<string, mixed>> $graph  List of graph nodes.
+ * @param mixed                       $object Same as above.
+ */
+$graph = apply_filters( 'lw_seo_schema_graph', $graph, $object );
+
+/**
+ * Filter the standalone LocalBusiness block (home page, Local SEO on).
+ * Return an empty value to print nothing.
+ *
+ * @since 1.9.9
+ *
+ * @param array<string, mixed> $schema LocalBusiness data.
+ */
+$schema = apply_filters( 'lw_seo_local_business_schema', $schema );
+```
+
+Example: complete the Organization node and add a node to the graph.
+
+```php
+add_filter( 'lw_seo_schema_node', function ( $node, $key ) {
+	if ( 'knowledge' === $key ) {
+		$node['legalName']  = 'Example Ltd';
+		$node['vatID']      = 'BE0123456789';
+		$node['areaServed'] = [ 'Namur', 'Brussels' ];
+	}
+	return $node;
+}, 10, 2 );
+
+add_filter( 'lw_seo_schema_graph', function ( $graph ) {
+	$graph[] = [
+		'@type' => 'Place',
+		'@id'   => home_url( '/#place' ),
+		'name'  => 'Example showroom',
+	];
+	return $graph;
+} );
+```
+
+To describe a local business as a single entity (one `@id` shared by
+`publisher` and the business data), turn on the `local_merge_organization`
+option (**Local SEO → Single business entity**) rather than merging nodes by
+hand; see [Local SEO settings](settings-local.md#single-business-entity).
+
 ### Content & AI Filters
 
 ```php
@@ -377,6 +446,7 @@ $option_key = Options::OPTION_NAME; // 'lw_seo_options'
 'local_lat'           // string: Latitude
 'local_lng'           // string: Longitude
 'local_hours_enabled' // bool: Enable opening hours
+'local_merge_organization' // bool: Merge the business into the Organization node (default false)
 'local_hours_{day}_open'   // string: Opening time
 'local_hours_{day}_close'  // string: Closing time
 'local_hours_{day}_closed' // bool: Closed on this day
