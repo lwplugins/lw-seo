@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace LightweightPlugins\SEO\Tests\Unit\Migration\RankMath;
 
+use LightweightPlugins\SEO\Meta\PostTypeTemplates;
 use LightweightPlugins\SEO\Meta\TaxonomyTemplates;
 use LightweightPlugins\SEO\Migration\RankMath\OptionsMigrator;
 use LightweightPlugins\SEO\Options;
@@ -30,6 +31,7 @@ final class OptionsMigratorTest extends MonkeyTestCase {
 		parent::setUp();
 		$this->stub_store();
 		TaxonomyTemplates::set( [ 'product_cat', 'pa_gyarto' ] );
+		PostTypeTemplates::set( [ 'book', 'event' ], [ 'book' ] );
 
 		$this->options['rank-math-options-titles'] = [
 			'tax_product_cat_title'    => '%term% %page% %sep% %sitename%',
@@ -37,11 +39,19 @@ final class OptionsMigratorTest extends MonkeyTestCase {
 			'tax_pa_gyarto_title'      => 'Gyártó: %term% %page% %sep% %sitename%',
 			'tax_unregistered_title'   => '%term% %sep% %sitename%',
 			'pt_product_archive_title' => '%pt_plural% %page% %sep% %sitename%',
+			'pt_book_title'            => '%title% %sep% Books %sep% %sitename%',
+			'pt_book_archive_title'    => '%pt_plural% %page% %sep% %sitename%',
+			'pt_book_robots'           => [ 'noindex' ],
+			'pt_event_title'           => '%title% %sep% %sitename%',
+			'pt_event_archive_title'   => '%pt_plural% %sep% %sitename%',
+			'pt_event_robots'          => [],
+			'pt_unregistered_title'    => '%title% %sep% %sitename%',
 		];
 	}
 
 	protected function tearDown(): void {
 		TaxonomyTemplates::set( [] );
+		PostTypeTemplates::set( [] );
 		parent::tearDown();
 	}
 
@@ -85,5 +95,37 @@ final class OptionsMigratorTest extends MonkeyTestCase {
 
 		$this->assertSame( '%%term_title%% %%pagenumber%% %%sep%% %%sitename%%', $lw['title_product_cat'] );
 		$this->assertSame( 'Saját: %%term_title%%', $lw['title_pa_gyarto'] );
+	}
+
+	public function test_imports_the_title_template_and_noindex_setting_of_every_custom_post_type(): void {
+		$lw = $this->imported();
+
+		$this->assertSame( '%%title%% %%sep%% Books %%sep%% %%sitename%%', $lw['title_book'] );
+		$this->assertTrue( $lw['noindex_book'] );
+		$this->assertSame( '%%title%% %%sep%% %%sitename%%', $lw['title_event'] );
+		$this->assertFalse( $lw['noindex_event'] );
+	}
+
+	public function test_imports_the_archive_title_of_a_post_type_that_has_an_archive(): void {
+		$lw = $this->imported();
+
+		$this->assertSame( '%%title%% %%pagenumber%% %%sep%% %%sitename%%', $lw['title_ptarchive_book'] );
+		$this->assertArrayNotHasKey( 'title_ptarchive_event', $lw );
+	}
+
+	public function test_skips_post_types_that_are_not_registered(): void {
+		$this->assertArrayNotHasKey( 'title_unregistered', $this->imported() );
+	}
+
+	public function test_keeps_a_customised_post_type_template(): void {
+		$this->options[ Options::OPTION_NAME ] = [
+			'title_book'  => 'Mine: %%title%%',
+			'title_event' => '',
+		];
+
+		$lw = $this->imported();
+
+		$this->assertSame( 'Mine: %%title%%', $lw['title_book'] );
+		$this->assertSame( '%%title%% %%sep%% %%sitename%%', $lw['title_event'] );
 	}
 }
