@@ -144,7 +144,7 @@ final class TitleFilter {
 			return $this->custom_title( $title_parts, $custom_title, $saved );
 		}
 
-		return $this->apply_template( $title_parts, (string) Options::get( 'title_' . $post->post_type ), $post );
+		return $this->apply_template( $title_parts, (string) Options::get( 'title_' . PostTypeTemplates::option_name( (string) $post->post_type ) ), $post );
 	}
 
 	/**

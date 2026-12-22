@@ -53,6 +53,9 @@ final class SettingsStore {
 	 * are sanitized; stored values are kept as they are, so an unrelated save
 	 * can never re-process (and damage) a value the user did not touch.
 	 *
+	 * The title and noindex settings of a post type or taxonomy that is not
+	 * registered right now have no default; their stored values are kept too.
+	 *
 	 * @param array<string, mixed> $body     Submitted option keys.
 	 * @param mixed                $stored   Stored option value.
 	 * @param array<string, mixed> $defaults Option defaults.
@@ -63,8 +66,13 @@ final class SettingsStore {
 		$submitted = array_intersect_key( $body, $defaults );
 		$merged    = array_merge( $defaults, array_intersect_key( $stored, $defaults ), $submitted );
 		$sanitized = SettingsSanitizer::sanitize( $merged, $defaults );
+		$kept      = array_filter(
+			$stored,
+			static fn( $key ): bool => array_key_exists( $key, $defaults ) || 1 === preg_match( '/^(title|noindex)_/', (string) $key ),
+			ARRAY_FILTER_USE_KEY
+		);
 
-		return array_merge( $defaults, array_intersect_key( $stored, $defaults ), array_intersect_key( $sanitized, $submitted ) );
+		return array_merge( $defaults, $kept, array_intersect_key( $sanitized, $submitted ) );
 	}
 
 	/**

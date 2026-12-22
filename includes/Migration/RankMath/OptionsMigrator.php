@@ -111,8 +111,10 @@ final class OptionsMigrator {
 		$map = Mappings::TITLE_OPTIONS_MAP;
 
 		foreach ( PostTypeTemplates::post_types() as $post_type ) {
-			$map[ 'pt_' . $post_type . '_title' ]  = 'title_' . $post_type;
-			$map[ 'pt_' . $post_type . '_robots' ] = 'noindex_' . $post_type;
+			$name = PostTypeTemplates::option_name( $post_type );
+
+			$map[ 'pt_' . $post_type . '_title' ]  = 'title_' . $name;
+			$map[ 'pt_' . $post_type . '_robots' ] = 'noindex_' . $name;
 		}
 
 		foreach ( PostTypeTemplates::archives() as $post_type ) {

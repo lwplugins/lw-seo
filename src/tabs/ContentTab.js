@@ -96,7 +96,7 @@ export default function ContentTab( { store } ) {
 					title={ __( 'Custom post types', 'lw-seo' ) }
 					description={ vars }
 				>
-					{ postTypes.map( ( { name, label, archive } ) => (
+					{ postTypes.map( ( { name, option, label, archive } ) => (
 						<Fragment key={ name }>
 							<TextRow
 								title={ sprintf(
@@ -106,7 +106,7 @@ export default function ContentTab( { store } ) {
 								) }
 								help={ keepTitle }
 								store={ store }
-								name={ `title_${ name }` }
+								name={ `title_${ option }` }
 								placeholder="%%title%% %%sep%% %%sitename%%"
 								mono
 							/>
@@ -134,7 +134,7 @@ export default function ContentTab( { store } ) {
 									'lw-seo'
 								) }
 								store={ store }
-								name={ `noindex_${ name }` }
+								name={ `noindex_${ option }` }
 								onText={ on }
 								offText={ off }
 							/>

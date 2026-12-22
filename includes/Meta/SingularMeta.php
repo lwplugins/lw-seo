@@ -91,7 +91,7 @@ final class SingularMeta {
 	 * @return void
 	 */
 	private function render_robots( \WP_Post $post ): void {
-		$noindex = Options::get_post_meta( $post->ID, 'noindex' ) || Options::get( 'noindex_' . $post->post_type );
+		$noindex = Options::get_post_meta( $post->ID, 'noindex' ) || Options::get( 'noindex_' . PostTypeTemplates::option_name( (string) $post->post_type ) );
 
 		/**
 		 * Filter whether a singular post is noindex.

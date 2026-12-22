@@ -16,17 +16,23 @@ namespace LightweightPlugins\SEO\Tests\Unit\Meta;
 use Brain\Monkey\Functions;
 use LightweightPlugins\SEO\Admin\SettingsSanitizer;
 use LightweightPlugins\SEO\Admin\SettingsStore;
+use LightweightPlugins\SEO\Content\Eligibility;
 use LightweightPlugins\SEO\Meta\PostTypeTemplates;
+use LightweightPlugins\SEO\Meta\TaxonomyTemplates;
 use LightweightPlugins\SEO\Options;
 use LightweightPlugins\SEO\Tests\Unit\MonkeyTestCase;
+use LightweightPlugins\SEO\Tests\Unit\OptionsStubTrait;
 
 /**
  * @covers \LightweightPlugins\SEO\Meta\PostTypeTemplates
  */
 final class PostTypeTemplatesTest extends MonkeyTestCase {
 
+	use OptionsStubTrait;
+
 	protected function tearDown(): void {
 		PostTypeTemplates::set( [] );
+		TaxonomyTemplates::set( [] );
 		Options::clear_cache();
 		parent::tearDown();
 	}
@@ -38,10 +44,51 @@ final class PostTypeTemplatesTest extends MonkeyTestCase {
 		$this->assertSame( [ 'book' ], PostTypeTemplates::archives() );
 	}
 
-	public function test_a_post_type_named_like_another_setting_is_left_out(): void {
-		PostTypeTemplates::set( [ 'author', 'home', 'date', 'search', '404', 'category', 'post_tag', 'book' ] );
+	/**
+	 * `title_author` is the author archive, `title_genre` the genre taxonomy:
+	 * a post type of the same name gets its own keys.
+	 *
+	 * @dataProvider provide_option_names
+	 */
+	public function test_a_post_type_never_shares_the_option_of_another_setting( string $post_type, string $expected ): void {
+		TaxonomyTemplates::set( [ 'genre' ] );
 
-		$this->assertSame( [ 'book' ], PostTypeTemplates::post_types() );
+		$this->assertSame( $expected, PostTypeTemplates::option_name( $post_type ) );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function provide_option_names(): array {
+		return [
+			'post'                    => [ 'post', 'post' ],
+			'product'                 => [ 'product', 'product' ],
+			'custom'                  => [ 'book', 'book' ],
+			'same name as a setting'  => [ 'author', 'pt_author' ],
+			'same name as categories' => [ 'category', 'pt_category' ],
+			'same name as a taxonomy' => [ 'genre', 'pt_genre' ],
+		];
+	}
+
+	public function test_a_post_type_and_a_taxonomy_of_the_same_name_have_separate_defaults(): void {
+		TaxonomyTemplates::set( [ 'genre' ] );
+		PostTypeTemplates::set( [ 'genre' ], [ 'genre' ] );
+
+		$defaults = Options::get_defaults();
+
+		$this->assertSame( TaxonomyTemplates::TITLE, $defaults['title_genre'] );
+		$this->assertFalse( $defaults['noindex_genre'] );
+		$this->assertSame( '', $defaults['title_pt_genre'] );
+		$this->assertFalse( $defaults['noindex_pt_genre'] );
+		$this->assertSame( '', $defaults['title_ptarchive_genre'] );
+	}
+
+	public function test_a_noindex_taxonomy_leaves_the_post_type_of_the_same_name_indexable(): void {
+		$this->stub_options( [ 'noindex_genre' => true ] );
+		TaxonomyTemplates::set( [ 'genre' ] );
+		PostTypeTemplates::set( [ 'genre' ] );
+
+		$this->assertTrue( Eligibility::is_type_indexable( 'genre' ) );
 	}
 
 	public function test_every_custom_post_type_gets_an_empty_title_template_and_a_noindex_default(): void {

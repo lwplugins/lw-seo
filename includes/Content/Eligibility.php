@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LightweightPlugins\SEO\Content;
 
 use LightweightPlugins\SEO\ContentSignals;
+use LightweightPlugins\SEO\Meta\PostTypeTemplates;
 use LightweightPlugins\SEO\Options;
 
 /**
@@ -25,7 +26,7 @@ final class Eligibility {
 	 * @return bool
 	 */
 	public static function is_type_indexable( string $post_type ): bool {
-		return ! Options::get( 'noindex_' . $post_type );
+		return ! Options::get( 'noindex_' . PostTypeTemplates::option_name( $post_type ) );
 	}
 
 	/**

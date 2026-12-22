@@ -92,13 +92,14 @@ final class SettingsMeta {
 	 * and whether they have an archive (an archive title template).
 	 *
 	 * @param array<string, string> $post_types Public post types, name => label.
-	 * @return array<int, array{name: string, label: string, archive: bool}>
+	 * @return array<int, array{name: string, option: string, label: string, archive: bool}>
 	 */
 	private static function template_post_types( array $post_types ): array {
 		$list = [];
 		foreach ( PostTypeTemplates::post_types() as $name ) {
 			$list[] = [
 				'name'    => $name,
+				'option'  => PostTypeTemplates::option_name( $name ),
 				'label'   => (string) ( $post_types[ $name ] ?? $name ),
 				'archive' => in_array( $name, PostTypeTemplates::archives(), true ),
 			];

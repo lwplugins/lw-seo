@@ -152,4 +152,29 @@ final class SettingsStoreTest extends MonkeyTestCase {
 
 		$this->assertSame( '{"sitemap_post_types":{}}', json_encode( $result ) );
 	}
+
+	/**
+	 * A post type or taxonomy can be missing for a while (its plugin is off,
+	 * its archive was removed): saving the settings then keeps its values.
+	 */
+	public function test_merge_keeps_stored_templates_of_an_unregistered_type(): void {
+		$stored = [
+			'title_book'           => '%%title%% %%sep%% Books',
+			'title_ptarchive_book' => 'All books',
+			'noindex_book'         => true,
+			'leftover'             => 'x',
+		];
+
+		$merged = SettingsStore::merge( [ 'separator' => '|', 'title_event' => 'x' ], $stored, [ 'separator' => '-' ] );
+
+		$this->assertSame(
+			[
+				'separator'            => '|',
+				'title_book'           => '%%title%% %%sep%% Books',
+				'title_ptarchive_book' => 'All books',
+				'noindex_book'         => true,
+			],
+			$merged
+		);
+	}
 }

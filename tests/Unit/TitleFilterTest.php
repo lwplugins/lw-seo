@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace LightweightPlugins\SEO\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use LightweightPlugins\SEO\Meta\TaxonomyTemplates;
 use LightweightPlugins\SEO\Meta\TitleFilter;
 use LightweightPlugins\SEO\Options;
 
@@ -246,5 +247,21 @@ final class TitleFilterTest extends MonkeyTestCase {
 		$parts = ( new TitleFilter() )->filter_title( [ 'title' => 'News', 'page' => 'Page 2', 'site' => 'Site' ] );
 
 		$this->assertSame( 'Page 2', $parts['page'] ?? null );
+	}
+
+	/**
+	 * `title_genre` belongs to the taxonomy; its %%term_title%% would leave a
+	 * post of the "genre" post type without a title.
+	 */
+	public function test_a_post_type_does_not_use_the_template_of_a_taxonomy_of_the_same_name(): void {
+		TaxonomyTemplates::set( [ 'genre' ] );
+		Functions\when( 'is_singular' )->justReturn( true );
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		Functions\when( 'get_queried_object' )->justReturn( new \WP_Post( [ 'ID' => 5, 'post_type' => 'genre' ] ) );
+
+		$parts = ( new TitleFilter() )->filter_title( [ 'title' => 'Jazz', 'site' => 'Site' ] );
+		TaxonomyTemplates::set( [] );
+
+		$this->assertSame( [ 'title' => 'Jazz', 'site' => 'Site' ], $parts );
 	}
 }

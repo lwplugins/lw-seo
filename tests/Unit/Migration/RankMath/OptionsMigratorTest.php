@@ -129,6 +129,23 @@ final class OptionsMigratorTest extends MonkeyTestCase {
 		$this->assertSame( '%%title%% %%sep%% %%sitename%%', $lw['title_event'] );
 	}
 
+	public function test_a_post_type_and_a_taxonomy_of_the_same_name_are_imported_separately(): void {
+		TaxonomyTemplates::set( [ 'book' ] );
+		$this->options['rank-math-options-titles'] = [
+			'pt_book_title'   => '%title% %sep% Book',
+			'pt_book_robots'  => [ 'noindex' ],
+			'tax_book_title'  => '%term% %sep% %sitename%',
+			'tax_book_robots' => [],
+		];
+
+		$lw = $this->imported();
+
+		$this->assertSame( '%%title%% %%sep%% Book', $lw['title_pt_book'] );
+		$this->assertTrue( $lw['noindex_pt_book'] );
+		$this->assertSame( '%%term_title%% %%sep%% %%sitename%%', $lw['title_book'] );
+		$this->assertFalse( $lw['noindex_book'] );
+	}
+
 	public function test_imports_the_category_base_removal(): void {
 		$this->options['rank-math-options-general'] = [ 'strip_category_base' => 'on' ];
 
