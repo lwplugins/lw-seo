@@ -15,9 +15,9 @@ Lightweight SEO plugin for WordPress - minimal footprint, maximum impact.
 - **Custom Titles** - Per-post/page title override with template variables
 - **Meta Descriptions** - Auto-generated from the excerpt (through `get_the_excerpt()`, so membership/paywall plugins can mask it), filterable via `lw_seo_meta_description`
 - **Taxonomy Titles** - A title template and noindex switch for every public taxonomy, WooCommerce product categories, tags and attributes included (`title_<taxonomy>`, `noindex_<taxonomy>`); two separators left next to each other by an empty variable become one
-- **Custom Post Type Titles** - A title template, an archive title template (when the post type has an archive) and a noindex switch for every public custom post type (`title_<type>`, `title_ptarchive_<type>`, `noindex_<type>`); empty templates keep the WordPress title
+- **Custom Post Type Titles** - A title template, an archive title template (when the post type has an archive) and a noindex switch for every public custom post type (`title_<type>`, `title_ptarchive_<type>`, `noindex_<type>`); empty templates keep the WordPress title. A post type named like a public taxonomy uses `title_pt_<type>` / `noindex_pt_<type>`
 - **Title Separator** - Customizable separator character
-- **Category Base** - Optional removal of `/category/` from post category URLs, with a 301 from the old URLs (`strip_category_base`, imported from Rank Math)
+- **Category Base** - Optional removal of `/category/` from post category URLs, with a 301 from the old URLs; a category whose short URL belongs to a page, a WooCommerce page or another part of the site keeps its normal URL (`strip_category_base`)
 - **Canonical URLs** - One self-referencing canonical per page (also on `/page/2/` of archives), filterable via `lw_seo_canonical_url`
 - **Robots Control** - noindex/nofollow per post
 

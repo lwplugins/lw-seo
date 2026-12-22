@@ -20,9 +20,11 @@ LW SEO provides essential SEO features without the bloat. No upsells, no trackin
 
 * Custom meta titles with template variables
 * Title template and noindex setting for every public taxonomy, including WooCommerce product categories, tags and attributes
+* Title template, archive title and noindex setting for every public custom post type
 * Auto-generated meta descriptions
 * Customizable title separator
 * Canonical URLs, self-referencing on paginated archives, filterable (lw_seo_canonical_url)
+* Optional removal of the category base (/category/news/ becomes /news/), with redirects from the old URLs and a check that never hides an existing page
 * Per-post/page SEO settings via meta box
 
 **Social Media**
@@ -35,7 +37,8 @@ LW SEO provides essential SEO features without the bloat. No upsells, no trackin
 **Technical SEO**
 
 * XML Sitemap generation - built-in and custom post types included automatically, custom taxonomies opt-in
-* Schema.org / JSON-LD structured data (Organization/Person)
+* Schema.org / JSON-LD structured data (Organization/Person), filterable (lw_seo_schema_node, lw_seo_schema_graph)
+* Local business data, as a separate block or merged into the Organization as a single entity
 * robots.txt optimization, with a live preview and physical-file conflict warning
 * Breadcrumbs with shortcode and PHP function
 * URL Redirect Manager (301, 302, 307, 410, 451), with a URL tester

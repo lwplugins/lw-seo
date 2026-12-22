@@ -14,13 +14,16 @@ use LightweightPlugins\SEO\RewriteFlusher;
 
 /**
  * With `strip_category_base` on, post categories are served at
- * `/<category-path>/` instead of `/category/<category-path>/`, the same
- * URLs as Rank Math's and Yoast SEO's "strip category base":
+ * `/<category-path>/` instead of `/category/<category-path>/`:
  *
  * - category links lose the category permastruct prefix;
- * - the category rewrite rules are rebuilt from the category paths (they
- *   stay at the top of the rule list, like core's category rules);
- * - an old `/category/<path>` URL answers with a 301 to the new one.
+ * - the category rewrite rules are repeated for every category path without
+ *   the base (at the top of the rule list, like core's category rules);
+ * - the core rules stay behind them, flagged, so an old `/category/<path>`
+ *   URL is redirected (CategoryRedirect).
+ *
+ * A category whose short URL already belongs to a page or another part of
+ * the site is skipped (CategoryCollisions): it keeps core's link and rules.
  *
  * The hooks are always registered and read the option when they run, so a
  * flush in the request that turns the option on (the Rank Math import)
@@ -35,9 +38,16 @@ final class CategoryBase {
 	public const OPTION = 'strip_category_base';
 
 	/**
-	 * Query var set by the rule that matches an old category URL.
+	 * Query var that flags a request matched by an old category URL.
 	 */
 	public const QUERY_VAR = 'lw_seo_category_redirect';
+
+	/**
+	 * Return the short link of skipped categories too (short_link()).
+	 *
+	 * @var bool
+	 */
+	private static bool $ignore_collisions = false;
 
 	/**
 	 * Register the hooks.
@@ -45,14 +55,16 @@ final class CategoryBase {
 	 * @return void
 	 */
 	public function register(): void {
-		add_filter( 'category_link', [ $this, 'filter_link' ], 10, 1 );
+		add_filter( 'category_link', [ $this, 'filter_link' ], 10, 2 );
 		add_filter( 'category_rewrite_rules', [ $this, 'filter_rules' ] );
 		add_filter( 'query_vars', [ $this, 'add_query_var' ] );
-		add_filter( 'request', [ $this, 'redirect_old_url' ] );
+		add_filter( 'request', [ new CategoryRedirect(), 'handle' ] );
 
 		add_action( 'created_category', [ $this, 'schedule_flush' ] );
 		add_action( 'edited_category', [ $this, 'schedule_flush' ] );
 		add_action( 'delete_category', [ $this, 'schedule_flush' ] );
+
+		( new CollisionWatcher() )->register();
 	}
 
 	/**
@@ -67,15 +79,32 @@ final class CategoryBase {
 	/**
 	 * Drop the category base from a category link.
 	 *
-	 * @param string $link Category link.
+	 * @param string $link    Category link.
+	 * @param int    $term_id Category ID.
 	 * @return string
 	 */
-	public function filter_link( string $link ): string {
-		if ( ! self::enabled() ) {
+	public function filter_link( string $link, int $term_id = 0 ): string {
+		if ( ! self::enabled() || ( ! self::$ignore_collisions && CategoryCollisions::is_skipped( $term_id ) ) ) {
 			return $link;
 		}
 
-		return self::strip( $link, home_url( self::old_prefix() ), home_url( '/' ) );
+		$prefix = self::old_prefix();
+
+		return '' === $prefix ? $link : self::strip( $link, home_url( '/' . $prefix ), home_url( '/' . self::root() ) );
+	}
+
+	/**
+	 * The link a category has, or would have if nothing else used its URL.
+	 *
+	 * @param \WP_Term $category Category.
+	 * @return string
+	 */
+	public static function short_link( \WP_Term $category ): string {
+		self::$ignore_collisions = true;
+		$link                    = get_term_link( $category );
+		self::$ignore_collisions = false;
+
+		return is_string( $link ) ? $link : '';
 	}
 
 	/**
@@ -95,13 +124,12 @@ final class CategoryBase {
 	}
 
 	/**
-	 * The category permastruct without the category placeholder, with a
-	 * leading and a trailing slash: "/category/" by default, "/blog/topics/"
-	 * with a "/blog" front and a "topics" category base.
+	 * The category permastruct without the category placeholder: "category/"
+	 * by default, "blog/topics/" with a "/blog" front and a "topics" base.
 	 *
 	 * @return string
 	 */
-	private static function old_prefix(): string {
+	public static function old_prefix(): string {
 		global $wp_rewrite;
 
 		if ( ! $wp_rewrite instanceof \WP_Rewrite ) {
@@ -110,11 +138,23 @@ final class CategoryBase {
 
 		$prefix = trim( str_replace( '%category%', '', (string) $wp_rewrite->get_category_permastruct() ), '/' );
 
-		return '' === $prefix ? '' : '/' . $prefix . '/';
+		return '' === $prefix ? '' : $prefix . '/';
 	}
 
 	/**
-	 * Rebuild the category rewrite rules without the base.
+	 * What every permalink starts with: "index.php/" on a site without URL
+	 * rewriting, '' otherwise.
+	 *
+	 * @return string
+	 */
+	public static function root(): string {
+		global $wp_rewrite;
+
+		return $wp_rewrite instanceof \WP_Rewrite ? (string) $wp_rewrite->root : '';
+	}
+
+	/**
+	 * Add the category rewrite rules without the base.
 	 *
 	 * @param array<string, string> $rules Core category rules.
 	 * @return array<string, string>
@@ -124,71 +164,41 @@ final class CategoryBase {
 			return $rules;
 		}
 
-		global $wp_rewrite;
+		$categories = CategoryPaths::categories();
+		$skipped    = CategoryCollisions::refresh( $categories );
+		$paths      = array_map( [ CategoryPaths::class, 'path' ], array_diff_key( $categories, array_flip( $skipped ) ) );
 
-		$paths = [];
-
-		/**
-		 * Every category, empty ones included.
-		 *
-		 * @var array<int, \WP_Term> $categories
-		 */
-		$categories = get_categories( [ 'hide_empty' => false ] );
-
-		foreach ( $categories as $category ) {
-			$paths[] = self::path( $category );
-		}
-
-		return self::build_rules( $paths, (string) $wp_rewrite->pagination_base, self::old_prefix() );
+		return self::build_rules( $rules, array_values( $paths ), self::old_prefix(), self::root() );
 	}
 
 	/**
-	 * Path of a category, its parents included ("parent/child").
+	 * Rewrite rules for the category paths, followed by the core rules, which
+	 * flag their request as an old URL.
 	 *
-	 * @param \WP_Term $category Category.
-	 * @return string
-	 */
-	private static function path( \WP_Term $category ): string {
-		$parents = '';
-
-		if ( $category->parent > 0 && $category->parent !== $category->term_id ) {
-			$chain   = get_category_parents( $category->parent, false, '/', true );
-			$parents = is_string( $chain ) ? $chain : '';
-		}
-
-		return $parents . $category->slug;
-	}
-
-	/**
-	 * Rewrite rules for the category paths, plus the rule that sends an old
-	 * URL to the redirect.
+	 * Working from the core rules keeps everything they serve: feeds, pages,
+	 * embeds and the endpoints plugins add to categories (/md).
 	 *
-	 * @param array<int, string> $paths           Category paths.
-	 * @param string             $pagination_base Rewrite pagination base ("page").
-	 * @param string             $old_prefix      Old URL prefix ("/category/"), '' for none.
+	 * @param array<string, string> $rules      Core category rules.
+	 * @param array<int, string>    $paths      Category paths.
+	 * @param string                $old_prefix Category prefix in the rules, e.g. "category/".
+	 * @param string                $root       Prefix of the new rules ('' or "index.php/").
 	 * @return array<string, string>
 	 */
-	public static function build_rules( array $paths, string $pagination_base, string $old_prefix ): array {
-		$rules = [];
+	public static function build_rules( array $rules, array $paths, string $old_prefix, string $root ): array {
+		$pattern = $old_prefix . '(.+?)';
+		$new     = [];
 
 		foreach ( $paths as $path ) {
-			$variants = array_unique( [ $path, self::upper_encoded( $path ) ] );
-
-			foreach ( $variants as $variant ) {
-				$quoted = '(' . preg_quote( $variant, '#' ) . ')';
-
-				$rules[ $quoted . '/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ]    = 'index.php?category_name=$matches[1]&feed=$matches[2]';
-				$rules[ $quoted . '/embed/?$' ]                                 = 'index.php?category_name=$matches[1]&embed=true';
-				$rules[ $quoted . '/' . $pagination_base . '/?([0-9]{1,})/?$' ] = 'index.php?category_name=$matches[1]&paged=$matches[2]';
-				$rules[ $quoted . '/?$' ]                                       = 'index.php?category_name=$matches[1]';
+			foreach ( array_unique( [ $path, self::upper_encoded( $path ) ] ) as $variant ) {
+				foreach ( $rules as $regex => $query ) {
+					if ( str_starts_with( $regex, $pattern ) ) {
+						$new[ $root . '(' . preg_quote( $variant, '#' ) . ')' . substr( $regex, strlen( $pattern ) ) ] = $query;
+					}
+				}
 			}
 		}
 
-		if ( '' !== $old_prefix ) {
-			$rules[ ltrim( $old_prefix, '/' ) . '(.+)$' ] = 'index.php?' . self::QUERY_VAR . '=$matches[1]';
-		}
-
-		return $rules;
+		return $new + array_map( static fn( string $query ): string => $query . '&' . self::QUERY_VAR . '=1', $rules );
 	}
 
 	/**
@@ -216,38 +226,6 @@ final class CategoryBase {
 		$vars[] = self::QUERY_VAR;
 
 		return $vars;
-	}
-
-	/**
-	 * Answer an old category URL with a 301 to the URL without the base.
-	 *
-	 * @param array<string, mixed> $query_vars Parsed query vars.
-	 * @return array<string, mixed>
-	 */
-	public function redirect_old_url( array $query_vars ): array {
-		if ( ! isset( $query_vars[ self::QUERY_VAR ] ) ) {
-			return $query_vars;
-		}
-
-		$path = self::redirect_path( (string) $query_vars[ self::QUERY_VAR ] );
-
-		if ( '' === $path || ! self::enabled() ) {
-			unset( $query_vars[ self::QUERY_VAR ] );
-			return $query_vars;
-		}
-
-		wp_safe_redirect( home_url( '/' . user_trailingslashit( $path, 'category' ) ), 301, 'LW SEO' );
-		exit;
-	}
-
-	/**
-	 * The matched old path, without leading or trailing slashes.
-	 *
-	 * @param string $matched Path the old-URL rule captured.
-	 * @return string
-	 */
-	public static function redirect_path( string $matched ): string {
-		return trim( $matched, '/' );
 	}
 
 	/**

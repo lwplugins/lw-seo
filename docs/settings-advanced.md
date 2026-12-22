@@ -26,8 +26,7 @@ Upload your logo for schema markup. Recommended: 112x112 pixels minimum, square 
 ### Category Base
 
 Off by default. When on (`strip_category_base`), post categories are served
-without the category base, with the same URLs as Rank Math's and Yoast SEO's
-"strip category base" option:
+without the category base:
 
 | Before | After |
 |--------|-------|
@@ -35,12 +34,14 @@ without the category base, with the same URLs as Rank Math's and Yoast SEO's
 | `/category/news/local/` | `/news/local/` |
 | `/category/news/page/2/` | `/news/page/2/` |
 | `/category/news/feed/` | `/news/feed/` |
+| `/category/news/md/` | `/news/md/` |
 
-- The old URLs answer with a 301 redirect to the new ones.
+- The old URLs answer with a 301 redirect to the new ones. The query string
+  is kept, and a child category requested without its parent
+  (`/category/local/`) goes to its full URL.
 - The whole category permastruct is removed: with a `/blog` front or a
-  custom category base, `/blog/topics/news/` also becomes `/news/`.
-- The category rules sit at the top of the rewrite rules, like core's: a page
-  with the same path as a category is hidden by the category.
+  custom category base, `/blog/topics/news/` also becomes `/news/`. URLs of a
+  category base you used earlier are not redirected.
 - Category links (menus, sitemap, breadcrumbs, canonical) follow the setting.
 - Requires pretty permalinks. Turning it on or off, and adding, editing or
   deleting a category, rebuilds the rewrite rules.
@@ -50,6 +51,26 @@ wp lw-seo option set strip_category_base true
 ```
 
 The Rank Math importer brings this setting over (`strip_category_base`).
+
+#### Categories that keep their normal URL
+
+A category never takes over a URL that something else already uses. Such a
+category keeps `/category/<path>/`, with working links, pages and feeds and no
+redirect, and the settings screen lists it under the switch. This applies when
+the short URL is:
+
+- the URL of a published or private page, post or other public content, of a
+  post type archive, or of a term of another taxonomy;
+- a WooCommerce page (shop, cart, checkout, my account) or anything below it,
+  such as `/my-account/orders/`;
+- the base of the author, search, tag, taxonomy or post type URLs, a year
+  archive (`/2024/`), a WordPress directory, or a word WordPress uses in URLs
+  (`feed`, `page`, `embed`).
+
+Each category is checked on its own: with a page at `/services/`, the category
+`services` is skipped, its child `services/web` is not. The list follows your
+content: publishing a page at `/news/` gives that URL to the page, and
+deleting the page gives it back to the category.
 
 ## Head Cleanup
 

@@ -32,6 +32,11 @@ final class QueryArgs {
 	public const LLMS_POSTS = 'llms_posts';
 
 	/**
+	 * Categories, and the posts and terms their short URLs are compared with.
+	 */
+	public const PERMALINKS = 'permalinks';
+
+	/**
 	 * Filtered query arguments.
 	 *
 	 * @param array<string, mixed> $args    get_posts() / get_terms() arguments.
@@ -45,7 +50,7 @@ final class QueryArgs {
 		 * @internal Used by the Polylang integration; not a public API yet.
 		 *
 		 * @param mixed  $args    Query arguments; a non-array return is ignored.
-		 * @param string $context sitemap_posts, sitemap_terms or llms_posts.
+		 * @param string $context sitemap_posts, sitemap_terms, llms_posts or permalinks.
 		 */
 		$filtered = apply_filters( 'lw_seo_query_args', $args, $context );
 

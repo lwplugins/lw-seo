@@ -22,6 +22,29 @@ Set custom meta descriptions per post/page using the SEO meta box in the editor:
 3. Enter your custom meta description
 4. Save the post
 
+## Title Templates and noindex per Content Type
+
+Every public custom post type has its own rows in the **Custom post types**
+section, next to the ones for posts, pages and taxonomies:
+
+| Setting | Option key |
+|---------|------------|
+| Title template | `title_<type>` |
+| Archive title (post types that have an archive) | `title_ptarchive_<type>` |
+| noindex by default | `noindex_<type>` |
+
+- An empty template keeps the title WordPress builds.
+- A post type with the same name as a public taxonomy, or as another setting
+  (`author`, `date`, `search`…), uses `title_pt_<type>` and
+  `noindex_pt_<type>`, so the two never share a value.
+- The values stay stored while the plugin that registers the post type is
+  inactive.
+
+```bash
+wp lw-seo option set title_book '%%title%% %%sep%% Books %%sep%% %%sitename%%'
+wp lw-seo option set noindex_book true
+```
+
 ## Canonical URLs
 
 ### Enable Canonical URLs

@@ -16,6 +16,9 @@ use LightweightPlugins\SEO\Images\ImageVars;
 use LightweightPlugins\SEO\Meta\HeadMeta;
 use LightweightPlugins\SEO\Meta\PostTypeTemplates;
 use LightweightPlugins\SEO\Options;
+use LightweightPlugins\SEO\Permalinks\CategoryBase;
+use LightweightPlugins\SEO\Permalinks\CategoryCollisions;
+use LightweightPlugins\SEO\Permalinks\CategoryPaths;
 use LightweightPlugins\SEO\ReplaceVars;
 use LightweightPlugins\SEO\RobotsTxt;
 use LightweightPlugins\SEO\Sitemap\ProviderRegistry;
@@ -64,6 +67,7 @@ final class SettingsMeta {
 				'preview'       => RobotsTxt::preview(),
 			],
 			'woo_skipped_categories' => array_values( array_map( 'strval', PermalinkWatcher::get_skipped() ) ),
+			'category_base_skipped'  => self::category_base_skipped(),
 			'variables'              => self::variables(),
 			'image_variables'        => ImageVars::labels(),
 			'indexnow'               => IndexNowController::meta(),
@@ -105,6 +109,29 @@ final class SettingsMeta {
 			];
 		}
 		return $list;
+	}
+
+	/**
+	 * Categories that keep the category base because something else uses
+	 * their short URL. Detected now: right after the option is turned on,
+	 * the rewrite rules (and the stored list) are not rebuilt yet.
+	 *
+	 * @return array<int, array{name: string, path: string}>
+	 */
+	private static function category_base_skipped(): array {
+		if ( ! CategoryBase::enabled() ) {
+			return [];
+		}
+
+		$categories = CategoryPaths::categories();
+
+		return array_map(
+			static fn( int $id ): array => [
+				'name' => html_entity_decode( $categories[ $id ]->name, ENT_QUOTES, 'UTF-8' ),
+				'path' => '/' . urldecode( CategoryPaths::path( $categories[ $id ] ) ) . '/',
+			],
+			CategoryCollisions::detect( $categories )
+		);
 	}
 
 	/**

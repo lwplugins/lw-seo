@@ -13,6 +13,7 @@ import SettingRow from '../components/SettingRow';
 
 export default function AdvancedTab( { store } ) {
 	const { meta } = store.data;
+	const skippedCategories = meta.category_base_skipped || [];
 	const onOff = [ __( 'Enabled', 'lw-seo' ), __( 'Off', 'lw-seo' ) ];
 
 	return (
@@ -76,7 +77,7 @@ export default function AdvancedTab( { store } ) {
 			<Section
 				title={ __( 'Permalinks', 'lw-seo' ) }
 				description={ __(
-					'Serve post categories without the category base, like Rank Math and Yoast SEO: /category/news/ becomes /news/, and the old URLs answer with a 301 redirect. A page with the same path as a category is then hidden by the category.',
+					'Serve post categories without the category base: /category/news/ becomes /news/, and the old URLs answer with a 301 redirect. A category whose short URL already belongs to a page or another part of the site keeps its normal URL.',
 					'lw-seo'
 				) }
 			>
@@ -90,6 +91,26 @@ export default function AdvancedTab( { store } ) {
 					) }
 					offText={ __( 'Keep', 'lw-seo' ) }
 				/>
+				{ skippedCategories.length > 0 && (
+					<Notice status="warning" isDismissible={ false }>
+						<strong>
+							{ __(
+								'Categories that keep their normal URL:',
+								'lw-seo'
+							) }
+						</strong>{ ' ' }
+						{ skippedCategories
+							.map(
+								( { name, path } ) => `${ name } (${ path })`
+							)
+							.join( ', ' ) }
+						{ '. ' }
+						{ __(
+							'A page, a post or another part of the site already uses the short URL. Rename the category slug or the other slug to shorten these too.',
+							'lw-seo'
+						) }
+					</Notice>
+				) }
 			</Section>
 			<Section title={ __( 'Head Cleanup', 'lw-seo' ) }>
 				<SwitchRow

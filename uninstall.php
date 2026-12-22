@@ -25,6 +25,7 @@ $lw_seo_uninstall_site = static function (): void {
 		'lw_seo_indexnow_queue',
 		'lw_seo_indexnow_log',
 		'lw_seo_html_sitemap_version',
+		'lw_seo_category_base_skipped',
 	];
 
 	foreach ( $options as $option ) {
