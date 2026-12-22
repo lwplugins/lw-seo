@@ -3,7 +3,7 @@ Contributors: lwplugins
 Tags: seo, sitemap, schema, opengraph, breadcrumbs
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.9.9
+Stable tag: 1.9.10
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -173,6 +173,16 @@ Only if you turn on IndexNow. See External services below.
 6. Settings page - Advanced tab
 
 == Changelog ==
+
+= 1.9.10 =
+* New: Category base removal (Advanced → Permalinks, off by default): `/category/news/` becomes `/news/`, and the old URLs redirect with a 301. A category whose short URL already belongs to a page, a WooCommerce page or another part of the site keeps its normal URL and is listed on the settings screen. The Rank Math import brings the setting over (#37, thanks to thomasgermain93).
+* New: Title template, archive title and noindex setting for every public custom post type, also in the Rank Math import (#36, thanks to thomasgermain93).
+* New: Single business entity (Local SEO, off by default): the LocalBusiness data is merged into the Organization node instead of a separate block (#34, thanks to thomasgermain93).
+* New: Schema filters for developers: `lw_seo_schema_node`, `lw_seo_schema_graph` and `lw_seo_local_business_schema` (#34, thanks to thomasgermain93).
+* Change: The Rank Math import also replaces the WooCommerce permalink switches when they are still at their default (off).
+* Fix: The WebPage `@id` of the home page has the trailing slash (`https://example.com/#webpage`) (#35, thanks to thomasgermain93).
+* Fix: A post type with the same name as a taxonomy no longer uses the title template and noindex setting of the taxonomy; set its own in the Content tab if it should stay out of search engines.
+* Fix: Saving the settings keeps the title and noindex settings of a post type or taxonomy whose plugin is inactive at that moment.
 
 = 1.9.9 =
 * Update: Tested up to WordPress 7.2.

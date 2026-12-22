@@ -118,7 +118,7 @@ final class Schema {
 		 * Filter the standalone LocalBusiness JSON-LD block. Return an empty
 		 * value to print nothing.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.9.10
 		 *
 		 * @param mixed $schema LocalBusiness data (an array); an empty or non-array return prints nothing.
 		 */

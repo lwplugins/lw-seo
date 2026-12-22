@@ -112,7 +112,7 @@ final class Schema {
 			/**
 			 * Filter one node of the JSON-LD graph. Return an empty value to drop it.
 			 *
-			 * @since n.e.x.t
+			 * @since 1.9.10
 			 *
 			 * @param mixed  $node   The node (an array); an empty or non-array return drops it.
 			 * @param string $key    Piece name: website, knowledge, webpage, article or faq.
@@ -129,7 +129,7 @@ final class Schema {
 		/**
 		 * Filter the whole JSON-LD @graph before it is encoded.
 		 *
-		 * @since n.e.x.t
+		 * @since 1.9.10
 		 *
 		 * @param array<array<string, mixed>> $graph  List of graph nodes.
 		 * @param mixed                       $object Queried object (WP_Post, WP_Term, WP_User, WP_Post_Type),
