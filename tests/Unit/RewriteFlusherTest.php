@@ -32,6 +32,8 @@ final class RewriteFlusherTest extends MonkeyTestCase {
 			'llms turned on'                       => [ [], [ 'llms_txt_enabled' => true ], true ],
 			'llms full turned on'                  => [ [], [ 'llms_full_txt_enabled' => true ], true ],
 			'indexnow turned on'                    => [ [], [ 'indexnow_enabled' => true ], true ],
+			'category base removal turned on'       => [ [ 'strip_category_base' => false ], [ 'strip_category_base' => true ], true ],
+			'category base removal turned off'      => [ [ 'strip_category_base' => true ], [], true ],
 			'llms unchanged (absent)'               => [ [], [], false ],
 			'truthiness unchanged'                  => [ [ 'sitemap_enabled' => 1 ], [ 'sitemap_enabled' => true ], false ],
 			'unrelated key changed'                 => [ [ 'separator' => '-' ], [ 'separator' => '|' ], false ],
@@ -58,6 +60,15 @@ final class RewriteFlusherTest extends MonkeyTestCase {
 		$flusher = new RewriteFlusher();
 		$flusher->schedule_on_toggle( [ 'sitemap_enabled' => true ], [ 'sitemap_enabled' => false ] );
 		$flusher->schedule_on_toggle( [ 'separator' => '-' ], [ 'separator' => '|' ] );
+	}
+
+	public function test_a_first_save_with_a_rewrite_toggle_on_sets_the_flag(): void {
+		$this->expectNotToPerformAssertions(); // Brain Monkey expectations verify the behaviour.
+		Functions\expect( 'set_transient' )->once()->with( RewriteFlusher::FLAG, 1, \Mockery::type( 'int' ) );
+
+		$flusher = new RewriteFlusher();
+		$flusher->schedule_on_add( 'lw_seo_options', [ 'strip_category_base' => true ] );
+		$flusher->schedule_on_add( 'lw_seo_options', [ 'separator' => '|' ] );
 	}
 
 	public function test_maybe_flush_consumes_flag_and_flushes_once(): void {

@@ -17,6 +17,7 @@ Lightweight SEO plugin for WordPress - minimal footprint, maximum impact.
 - **Taxonomy Titles** - A title template and noindex switch for every public taxonomy, WooCommerce product categories, tags and attributes included (`title_<taxonomy>`, `noindex_<taxonomy>`); two separators left next to each other by an empty variable become one
 - **Custom Post Type Titles** - A title template, an archive title template (when the post type has an archive) and a noindex switch for every public custom post type (`title_<type>`, `title_ptarchive_<type>`, `noindex_<type>`); empty templates keep the WordPress title
 - **Title Separator** - Customizable separator character
+- **Category Base** - Optional removal of `/category/` from post category URLs, with a 301 from the old URLs (`strip_category_base`, imported from Rank Math)
 - **Canonical URLs** - One self-referencing canonical per page (also on `/page/2/` of archives), filterable via `lw_seo_canonical_url`
 - **Robots Control** - noindex/nofollow per post
 

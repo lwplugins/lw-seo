@@ -217,4 +217,5 @@ archive title and noindex setting of every public custom post type
 (`pt_<type>_title`, `pt_<type>_archive_title`, `pt_<type>_robots`), into
 `title_<type>`, `title_ptarchive_<type>` and `noindex_<type>`; the archive
 title only for a post type that has an archive. The post type must be
-registered when the import runs.
+registered when the import runs. The Rank Math "strip category base" setting
+(`strip_category_base`) is imported into the setting of the same name.
