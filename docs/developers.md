@@ -240,7 +240,7 @@ for the `<head>` output and for the REST endpoint.
 /**
  * Filter one node of the JSON-LD graph. Return an empty value to drop it.
  *
- * @since 1.9.9
+ * @since n.e.x.t
  *
  * @param array<string, mixed> $node   The node.
  * @param string               $key    Piece name: website, knowledge, webpage, article or faq.
@@ -253,7 +253,7 @@ $node = apply_filters( 'lw_seo_schema_node', $node, $key, $object );
  * Filter the whole @graph list before it is encoded (add, remove or reorder
  * nodes). Non-array entries are dropped and the list is re-indexed.
  *
- * @since 1.9.9
+ * @since n.e.x.t
  *
  * @param array<array<string, mixed>> $graph  List of graph nodes.
  * @param mixed                       $object Same as above.
@@ -264,7 +264,7 @@ $graph = apply_filters( 'lw_seo_schema_graph', $graph, $object );
  * Filter the standalone LocalBusiness block (home page, Local SEO on).
  * Return an empty value to print nothing.
  *
- * @since 1.9.9
+ * @since n.e.x.t
  *
  * @param array<string, mixed> $schema LocalBusiness data.
  */

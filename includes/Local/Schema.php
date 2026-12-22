@@ -74,23 +74,19 @@ final class Schema {
 		}
 
 		$business = $this->build_schema();
-		$type     = $business['@type'];
+		$type     = is_string( $business['@type'] ?? null ) ? $business['@type'] : '';
 
 		unset( $business['@context'], $business['@type'], $business['@id'], $business['image'], $business['logo'] );
 
-		$node = array_merge( $business, $node );
-
-		if ( 'Organization' !== $type ) {
-			$node['@type'] = [ $type, 'Organization' ];
-		}
-
-		// Keep @type and @id first, as in the other nodes.
+		// @type and @id first, as in the other nodes; an earlier callback of
+		// the node filter may have removed them.
 		return array_merge(
 			[
-				'@type' => $node['@type'],
-				'@id'   => $node['@id'],
+				'@type' => in_array( $type, [ '', 'Organization' ], true ) ? ( $node['@type'] ?? 'Organization' ) : [ $type, 'Organization' ],
+				'@id'   => $node['@id'] ?? home_url( '/#organization' ),
 			],
-			$node
+			$business,
+			array_diff_key( $node, [ '@type' => true ] )
 		);
 	}
 
@@ -122,7 +118,7 @@ final class Schema {
 		 * Filter the standalone LocalBusiness JSON-LD block. Return an empty
 		 * value to print nothing.
 		 *
-		 * @since 1.9.9
+		 * @since n.e.x.t
 		 *
 		 * @param mixed $schema LocalBusiness data (an array); an empty or non-array return prints nothing.
 		 */

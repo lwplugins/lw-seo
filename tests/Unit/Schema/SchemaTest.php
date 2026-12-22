@@ -335,6 +335,7 @@ final class SchemaTest extends MonkeyTestCase {
 					unset( $graph[0] );
 					$graph[] = [ '@type' => 'Place', '@id' => 'https://example.test/#place' ];
 					$graph[] = 'not a node';
+					$graph[] = [];
 					return $graph;
 				}
 			);
@@ -343,6 +344,7 @@ final class SchemaTest extends MonkeyTestCase {
 
 		$this->assertIsList( $graph );
 		$this->assertSame( [ 'Organization', 'WebPage', 'Place' ], array_column( $graph, '@type' ) );
+		$this->assertCount( 3, $graph );
 	}
 
 	/**

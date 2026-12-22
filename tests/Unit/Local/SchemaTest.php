@@ -210,4 +210,30 @@ final class SchemaTest extends MonkeyTestCase {
 			has_filter( 'lw_seo_schema_node', [ $local, 'merge_into_organization' ] )
 		);
 	}
+
+	/**
+	 * A business type stored empty must not end up as an empty @type.
+	 */
+	public function test_an_empty_business_type_keeps_the_organization_type(): void {
+		$this->arrange_environment(
+			[ 'local_business_type' => '', 'local_merge_organization' => true ] + self::LOCAL
+		);
+
+		$org = $this->graph()[1];
+		$this->assertSame( 'Organization', $org['@type'] );
+		$this->assertSame( 'Springfield', $org['address']['addressLocality'] );
+	}
+
+	/**
+	 * An earlier lw_seo_schema_node callback may return a node without @type / @id.
+	 */
+	public function test_merge_completes_a_node_without_type_and_id(): void {
+		$this->arrange_environment( self::LOCAL + [ 'local_merge_organization' => true ] );
+
+		$org = ( new LocalSchema() )->merge_into_organization( [ 'name' => 'Filtered' ], 'knowledge' );
+
+		$this->assertSame( [ 'HomeAndConstructionBusiness', 'Organization' ], $org['@type'] );
+		$this->assertSame( 'https://example.test/#organization', $org['@id'] );
+		$this->assertSame( 'Filtered', $org['name'] );
+	}
 }
